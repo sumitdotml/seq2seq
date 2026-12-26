@@ -67,7 +67,7 @@ This takes a while because it downloads a big dataset and processes it. I filter
 **Important note about tokenization:** After preparing your data, you need to build tokenizers that match your dataset. The existing tokenizer files in the data directory were built for a specific dataset size. If you changed the dataset size in `data_preparation.py`, you need to rebuild the tokenizers:
 
 ```bash
-python src/data/tokenization.py
+python -m scripts.build_tokenizers
 ```
 
 This step is crucial because the tokenizers build vocabularies based on the actual words in your training data. If you use a smaller dataset but keep tokenizers built for the full dataset, you'll have vocabulary mismatches.
@@ -77,7 +77,7 @@ Currently, the tokenization builds separate vocabularies for German (max 30k wor
 If you have compute that you can rely on, I recommend training on the full WMT19 dataset (35M sentence pairs). You can do this by:
 - setting `use_full_dataset=True` in [data_preparation.py](scripts/data_preparation.py#L133-134) to prepare the full WMT19 dataset (35M sentence pairs)
 - tweaking the hyperparameters in [train.py](scripts/train.py#L30-L39)
-- update the DE-EN vocabulary sizes in [tokenization.py](src/data/tokenization.py#L138-144)
+- update the DE-EN vocabulary sizes in [build_tokenizers.py](scripts/build_tokenizers.py)
 
 Once you confirm the tokenization is done, start training:
 

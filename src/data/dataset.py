@@ -10,6 +10,8 @@ import torch
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader, Dataset
 
+from .tokenization import SimpleTokenizer
+
 
 class TranslationDataset(Dataset):
     """PyTorch Dataset for German-English translation pairs"""
@@ -38,8 +40,6 @@ class TranslationDataset(Dataset):
 
     def _load_tokenizer(self, filepath):
         """Load tokenizer from pickle file"""
-        from .tokenization import SimpleTokenizer  # Import our tokenizer class
-
         tokenizer = SimpleTokenizer()
         tokenizer.load(filepath)
         return tokenizer
