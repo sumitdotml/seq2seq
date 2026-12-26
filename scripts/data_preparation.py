@@ -16,15 +16,15 @@ def create_training_dataset(use_full_dataset=True, subset_size=50000):
 
     if use_full_dataset:
         print("Loading FULL WMT19 DE-EN dataset...")
-        train_dataset = load_dataset("wmt19", "de-en", split="train")
-        val_dataset = load_dataset("wmt19", "de-en", split="validation")
+        train_dataset = load_dataset("wmt/wmt19", "de-en", split="train")
+        val_dataset = load_dataset("wmt/wmt19", "de-en", split="validation")
     else:
         print(f"Loading {subset_size} examples from WMT19 DE-EN...")
         # Load subset for testing
-        train_dataset = load_dataset("wmt19", "de-en", split=f"train[:{subset_size}]")
+        train_dataset = load_dataset("wmt/wmt19", "de-en", split=f"train[:{subset_size}]")
         val_dataset = load_dataset(
             # More validation examples
-            "wmt19",
+            "wmt/wmt19",
             "de-en",
             split="validation[:2000]",
         )

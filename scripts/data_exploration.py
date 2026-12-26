@@ -16,7 +16,7 @@ def explore_wmt_dataset():
     print("Loading WMT19 DE-EN dataset...")
     # Load only a small subset first (1000 examples for exploration)
     dataset = load_dataset(
-        "wmt19", "de-en", split="train[:1000]"  # Only first 1000 examples
+        "wmt/wmt19", "de-en", split="train[:1000]"  # Only first 1000 examples
     )
 
     print(f"Loaded {len(dataset)} examples")
