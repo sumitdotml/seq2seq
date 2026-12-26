@@ -2,13 +2,15 @@
 
 This is my attempt at recreating the seq2seq paper by Sutskever et al. I learned the core concepts of RNNs and LSTMs as I went along, and while I was considering using the LSTMs I wrote myself for this training pipeline, I decided to study LSTMs on my own and use PyTorch's optimized `nn.LSTM` module for training the model (in order to get the best out of both worlds).
 
+It's a smaller version of the paper's model. I use 2 LSTM layers with 512 hidden units where the paper has 4 layers with 1000. I also don't reverse the source sentence, and I pick the most likely word at each step instead of using beam search.
+
 ## What this does
 
-I'm translating German sentences to English using a sequence-to-sequence model. The idea is pretty simple - I have an encoder that reads German words and understands what they mean, then a decoder that spits out English words one by one. I trained it on the WMT19 dataset which has tons of German-English sentence pairs. Classic seq2seq stuff.
+I'm translating German sentences to English using a sequence-to-sequence model. The idea is pretty simple. I have an encoder that reads the German sentence and squeezes it into one fixed-size state, then a decoder that starts from that state and spits out English words one by one. I trained it on part of the WMT19 dataset, which has tons of German-English sentence pairs. Classic seq2seq stuff.
 
 ## Quick Start
 
-If you want to skip straight to testing translations, you can use my [pre-trained model](https://huggingface.co/sumitdotml/seq2seq-de-en) (well, it's not that great since it was trained on a subset of the WMT19 dataset, but it's a good starting point):
+You need Python 3.10 or newer. If you want to skip straight to testing translations, you can use my [pre-trained model](https://huggingface.co/sumitdotml/seq2seq-de-en) (well, it's not that great since it was trained on a subset of the WMT19 dataset, but it's a good starting point):
 
 ```bash
 # 1. Create and activate virtual environment
@@ -25,13 +27,13 @@ uv pip install -r requirements.txt
 # Or use regular pip: pip install -r requirements.txt
 
 # 3. Download pre-trained model (one-time setup)
-python scripts/download_pretrained.py
+python -m scripts.download_pretrained
 
 # 4. Start translating!
-python scripts/inference.py --interactive
+python -m scripts.inference --interactive
 ```
 
-I trained the model on 2M sentence pairs, so expect some basic to slightly unexpected translations and some `<UNK>` tokens for words not in the 30k German / 25k English vocabularies.
+I trained the model on 2M sentence pairs, so expect some basic to slightly unexpected translations and some `<UNK>` tokens for words not in the 30k German / 25k English vocabularies. Punctuation stays attached to words, so "Hallo," and "Hallo" count as two different words.
 
 ## Preparing and Training the Model
 
@@ -59,55 +61,63 @@ uv pip install -e .
 Then run the data preparation to download and process the WMT19 dataset:
 
 ```bash
-python scripts/data_preparation.py
+python -m scripts.data_preparation
 ```
 
-This takes a while because it downloads a big dataset and processes it. I filter out sentences that are too long or too short to make training easier.
+This takes a while because it downloads a big dataset and processes it. I only keep pairs where both sentences have 3 to 80 words, to make training easier.
 
-**Important note about tokenization:** After preparing your data, you need to build tokenizers that match your dataset. The existing tokenizer files in the data directory were built for a specific dataset size. If you changed the dataset size in `data_preparation.py`, you need to rebuild the tokenizers:
+After preparing your data, you need to build tokenizers that match your dataset. The repo doesn't include any tokenizer files. The ones that `download_pretrained` puts in `data/` were built for my 2M dataset and only fit my pre-trained model. Building your own replaces them, and training replaces `checkpoints/best_model.pt`, so keep a copy if you still want to use mine.
 
 ```bash
-python src/data/tokenization.py
+python -m scripts.build_tokenizers
 ```
 
-This step is crucial because the tokenizers build vocabularies based on the actual words in your training data. If you use a smaller dataset but keep tokenizers built for the full dataset, you'll have vocabulary mismatches.
+The tokenizers build their vocabularies from the actual words in your training data. If you use a different dataset but keep the old tokenizers, more of your words turn into `<UNK>` and some vocabulary slots go to words your data never uses.
 
-Currently, the tokenization builds separate vocabularies for German (max 30k words) and English (max 25k words) from the actual training pairs, which is not a lot. This is in relation to my dataset of size 2M (the original WMT19 dataset's size is 35M).
+Currently, the tokenization builds separate vocabularies for German (max 30k words) and English (max 25k words) from the actual training pairs, which is not a lot. I picked these sizes for my dataset of 2M pairs (the original WMT19 dataset has 35M).
 
-If you have compute that you can rely on, I recommend training on the full WMT19 dataset (35M sentence pairs). You can do this by:
-- setting `use_full_dataset=True` in [data_preparation.py](scripts/data_preparation.py#L133-134) to prepare the full WMT19 dataset (35M sentence pairs)
-- tweaking the hyperparameters in [train.py](scripts/train.py#L30-L39)
-- update the DE-EN vocabulary sizes in [tokenization.py](src/data/tokenization.py#L138-144)
+If you have compute that you can rely on, you could train on the full WMT19 dataset by:
+- setting `use_full_dataset=True` in [data_preparation.py](scripts/data_preparation.py)
+- tweaking the hyperparameters in [train.py](scripts/train.py)
+- updating the DE-EN vocabulary sizes in [build_tokenizers.py](scripts/build_tokenizers.py)
 
 Once you confirm the tokenization is done, start training:
 
 ```bash
-python scripts/train.py
+python -m scripts.train
 ```
 
 Training could take several hours depending on your hardware. I set it up to work with CUDA if you have a GPU, MPS if you're on a Mac with Apple Silicon, or just CPU if that's all you've got.
 
-You can watch the training progress in real-time. I print out loss values and save plots showing how well it's learning. The model gets saved automatically when it improves.
+You can watch the training progress in real-time. I print out loss values and save plots showing how well it's learning. The model gets saved to `checkpoints/best_model.pt` whenever the validation loss improves.
+
+My own run took 5 epochs on a Mac mini. The log shows 30,749 batches per epoch at 64 pairs each, so about 1.97M of the 2M pairs were left after filtering. Training loss went from 4.09 to 3.18 and validation loss from 4.19 to 3.85 ([end of the log](assets/trained_on_2M_dataset_mps.jpeg), [loss plot](training_plots/final_training_results.png)). The repo logs training and validation loss only, and has no BLEU code or score.
+
+> Note: The encoder doesn't see quite the same input in training and in inference, which probably makes the translations worse. Nothing in this repo measures by how much.
+>
+> - Inference adds `<END>` to the German sentence, but training doesn't. The embedding of that token never got trained, so the last thing the encoder reads is a random vector.
+> - In training, shorter sentences are padded to the longest one in the batch, and the encoder reads the padding too. In inference there is no padding.
 
 Once you are done training, run the demo:
 
 ```bash
-python scripts/inference.py
+python -m scripts.inference
 ```
 
 ### Translating Your Own Sentences
 
-**Single sentence translation:**
+To translate a single sentence:
 
 ```bash
-python scripts/inference.py --sentence "Guten Morgen!" --verbose
+python -m scripts.inference --sentence "Guten Morgen!" --verbose
 ```
 
-The `--verbose` flag shows you the tokenization process and model's internal workings.
+The `--verbose` flag also prints the token IDs that go into the model and the ones that come out.
 
-**Interactive mode:**
+There's also an interactive mode:
+
 ```bash
-python scripts/inference.py --interactive
+python -m scripts.inference --interactive
 ```
 
 This starts an interactive session where you can type German sentences and get English translations in real-time.

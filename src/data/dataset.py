@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Step 4: PyTorch Dataset & DataLoader
 Convert tokenized text pairs to padded tensor batches for efficient training
@@ -10,25 +9,22 @@ import torch
 from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader, Dataset
 
+from .tokenization import SimpleTokenizer
+
 
 class TranslationDataset(Dataset):
-    """PyTorch Dataset for German-English translation pairs"""
+    """PyTorch Dataset for German-English translation pairs.
+
+    Args:
+        pairs_file (str): JSON file with [{'src': german, 'tgt': english}, ...].
+        german_tokenizer_file (str): pickle file with the German tokenizer.
+        english_tokenizer_file (str): pickle file with the English tokenizer.
+    """
 
     def __init__(self, pairs_file, german_tokenizer_file, english_tokenizer_file):
-        """
-        Initialize dataset with tokenized sentence pairs
-
-        Args:
-            pairs_file: JSON file with [{'src': german, 'tgt': english}, ...]
-            german_tokenizer_file: Pickle file with German tokenizer
-            english_tokenizer_file: Pickle file with English tokenizer
-        """
-
-        # Load sentence pairs
         with open(pairs_file, "r", encoding="utf-8") as f:
             self.pairs = json.load(f)
 
-        # Load tokenizers
         self.german_tokenizer = self._load_tokenizer(german_tokenizer_file)
         self.english_tokenizer = self._load_tokenizer(english_tokenizer_file)
 
@@ -37,70 +33,68 @@ class TranslationDataset(Dataset):
         print(f"English vocab size: {self.english_tokenizer.vocab_size}")
 
     def _load_tokenizer(self, filepath):
-        """Load tokenizer from pickle file"""
-        from .tokenization import SimpleTokenizer  # Import our tokenizer class
-
         tokenizer = SimpleTokenizer()
         tokenizer.load(filepath)
         return tokenizer
 
     def __len__(self):
-        """Return number of sentence pairs"""
         return len(self.pairs)
 
     def __getitem__(self, idx):
-        """
-        Get a single training example
+        """Return one training example as token IDs.
+
+        Args:
+            idx (int): position of the sentence pair.
 
         Returns:
-            src_tokens: German sentence as token IDs (without special tokens)
-            tgt_tokens: English sentence as token IDs (with <START> and <END>)
+            tuple[torch.Tensor, torch.Tensor]: German IDs without special tokens,
+            and English IDs with <START> and <END>.
         """
         pair = self.pairs[idx]
         german_sentence = pair["src"]
         english_sentence = pair["tgt"]
 
-        # Tokenize German (source) - no special tokens needed for encoder input
         src_tokens = self.german_tokenizer.encode(german_sentence)
 
-        # Tokenize English (target) - add <START> and <END> for decoder
         tgt_tokens = self.english_tokenizer.encode_with_special_tokens(
             english_sentence, add_start=True, add_end=True
         )
 
-        # Convert to tensors
         src_tensor = torch.tensor(src_tokens, dtype=torch.long)
         tgt_tensor = torch.tensor(tgt_tokens, dtype=torch.long)
 
         return src_tensor, tgt_tensor
 
     def get_vocab_sizes(self):
-        """Return vocabulary sizes for model initialization"""
+        """Return the German and English vocabulary sizes.
+
+        Returns:
+            tuple[int, int]: German size, English size.
+        """
         return self.german_tokenizer.vocab_size, self.english_tokenizer.vocab_size
 
     def get_tokenizers(self):
-        """Return tokenizers for inference/evaluation"""
+        """Return the German and English tokenizers.
+
+        Returns:
+            tuple[SimpleTokenizer, SimpleTokenizer]: German, English.
+        """
         return self.german_tokenizer, self.english_tokenizer
 
 
 def collate_batch(batch):
-    """
-    Custom collate function to pad sequences in a batch
+    """Pad the sentences of a batch to the same length.
 
     Args:
-        batch: List of (src_tensor, tgt_tensor) tuples
+        batch (list[tuple[torch.Tensor, torch.Tensor]]): source and target IDs.
 
     Returns:
-        src_batch: Padded source sequences [batch_size, max_src_len]
-        tgt_batch: Padded target sequences [batch_size, max_tgt_len]
+        tuple[torch.Tensor, torch.Tensor]: padded source IDs
+        [batch_size, max_src_len] and padded target IDs [batch_size, max_tgt_len].
     """
-
-    # Separate source and target sequences
     src_sequences = [item[0] for item in batch]
     tgt_sequences = [item[1] for item in batch]
 
-    # Pad sequences to same length within batch
-    # We need (batch_size, seq_len), so doing batch_first=True
     src_batch = pad_sequence(
         src_sequences, batch_first=True, padding_value=0
     )  # 0 = <PAD>
@@ -119,27 +113,23 @@ def create_dataloaders(
     batch_size=32,
     num_workers=0,
 ):
-    """
-    Create training and validation DataLoaders
+    """Create the training and validation DataLoaders.
 
     Args:
-        train_pairs_file: Training sentence pairs JSON
-        val_pairs_file: Validation sentence pairs JSON
-        german_tokenizer_file: German tokenizer pickle file
-        english_tokenizer_file: English tokenizer pickle file
-        batch_size: Batch size for training
-        num_workers: Number of worker processes for data loading
+        train_pairs_file (str): training sentence pairs JSON.
+        val_pairs_file (str): validation sentence pairs JSON.
+        german_tokenizer_file (str): German tokenizer pickle file.
+        english_tokenizer_file (str): English tokenizer pickle file.
+        batch_size (int): number of sentence pairs per batch.
+        num_workers (int): number of worker processes for data loading.
 
     Returns:
-        train_loader: Training DataLoader
-        val_loader: Validation DataLoader
-        vocab_sizes: Tuple of (german_vocab_size, english_vocab_size)
-        tokenizers: Tuple of (german_tokenizer, english_tokenizer)
+        tuple: train_loader, val_loader, (german_vocab_size, english_vocab_size)
+        and (german_tokenizer, english_tokenizer).
     """
 
     print("Creating datasets...")
 
-    # Create datasets
     train_dataset = TranslationDataset(
         train_pairs_file, german_tokenizer_file, english_tokenizer_file
     )
@@ -148,18 +138,16 @@ def create_dataloaders(
         val_pairs_file, german_tokenizer_file, english_tokenizer_file
     )
 
-    # Get vocab sizes and tokenizers from training dataset
     vocab_sizes = train_dataset.get_vocab_sizes()
     tokenizers = train_dataset.get_tokenizers()
 
     print(f"Training dataset: {len(train_dataset)} pairs")
     print(f"Validation dataset: {len(val_dataset)} pairs")
 
-    # Create DataLoaders
     train_loader = DataLoader(
         train_dataset,
         batch_size=batch_size,
-        shuffle=True,  # Shuffle training data
+        shuffle=True,
         collate_fn=collate_batch,
         num_workers=num_workers,
         pin_memory=True if torch.cuda.is_available() else False,
@@ -168,7 +156,7 @@ def create_dataloaders(
     val_loader = DataLoader(
         val_dataset,
         batch_size=batch_size,
-        shuffle=False,  # Don't shuffle validation data
+        shuffle=False,
         collate_fn=collate_batch,
         num_workers=num_workers,
         pin_memory=True if torch.cuda.is_available() else False,

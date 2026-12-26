@@ -3,6 +3,16 @@ import torch.nn as nn
 
 
 class Encoder(nn.Module):
+    """LSTM that reads the source sentence and returns its final states.
+
+    Args:
+        src_vocab_size (int): number of tokens in the source vocabulary.
+        embed_size (int): size of each token embedding.
+        hidden_size (int): size of the LSTM hidden and cell states.
+        num_layers (int): number of stacked LSTM layers.
+        dropout (float): dropout on the embeddings and between LSTM layers.
+    """
+
     def __init__(
         self,
         src_vocab_size: int,
@@ -13,7 +23,6 @@ class Encoder(nn.Module):
     ):
         super().__init__()
 
-        # shape: [src_vocab_size, embed_size]
         self.embedding = nn.Embedding(
             num_embeddings=src_vocab_size, embedding_dim=embed_size
         )
@@ -28,17 +37,22 @@ class Encoder(nn.Module):
         self.dropout = nn.Dropout(p=dropout)
 
     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        # here, x has to be [batch_size, seq_len] to begin with
+        """Encode a batch of source sentences.
 
+        Args:
+            x (torch.Tensor): token IDs, shape [batch_size, seq_len].
+
+        Returns:
+            tuple[torch.Tensor, torch.Tensor]: final hidden and cell states, each
+            [num_layers, batch_size, hidden_size].
+        """
         # [batch_size, seq_len] -> [batch_size, seq_len, embed_size]
         x_embedded = self.dropout(self.embedding(x))
 
-        # the torch LSTM outputs out, (hidden, cell). we don't need the
-        # `out` for Encoder since this is seq2seq
+        # dropping the per-step outputs, since the decoder only starts from the
+        # final states
         _, (hidden_state, cell_state) = self.lstm(x_embedded)
 
-        # hidden_state: [num_layers, batch_size, hidden_size]
-        # cell_state: [num_layers, batch_size, hidden_size]
         return hidden_state, cell_state
 
 
