@@ -41,10 +41,7 @@ class LossVisualizer:
         # Enable interactive mode for real-time updates
         plt.ion()
 
-        print(
-            f"Loss visualization initialized. Plots will be saved to: {
-                save_dir}/"
-        )
+        print(f"Loss visualization initialized. Plots will be saved to: {save_dir}/")
 
     def update(self, epoch: int, train_loss: float, val_loss: float):
         """
@@ -140,8 +137,8 @@ class LossVisualizer:
         self.fig.savefig(plot_path, dpi=300, bbox_inches="tight")
 
         print(
-            f"📊 Epoch {
-                epoch + 1}: Train Loss = {train_loss:.4f}, Val Loss = {val_loss:.4f}"
+            f"📊 Epoch {epoch + 1}: Train Loss = {train_loss:.4f}, "
+            f"Val Loss = {val_loss:.4f}"
         )
 
     def save_final_plot(self, best_val_loss: float):
@@ -155,8 +152,7 @@ class LossVisualizer:
                 color="green",
                 linestyle="--",
                 alpha=0.7,
-                label=f"Best Val Loss: {
-                    best_val_loss:.4f} (Epoch {best_epoch})",
+                label=f"Best Val Loss: {best_val_loss:.4f} (Epoch {best_epoch})",
             )
             self.ax1.legend()
 
@@ -171,16 +167,11 @@ class LossVisualizer:
             print("\nTraining Summary:")
             print(f"   Initial Train Loss: {self.train_losses[0]:.4f}")
             print(f"   Final Train Loss: {self.train_losses[-1]:.4f}")
-            print(
-                f"   Train Improvement: {
-                    self.train_losses[0] - self.train_losses[-1]:.4f}"
-            )
+            train_improvement = self.train_losses[0] - self.train_losses[-1]
+            print(f"   Train Improvement: {train_improvement:.4f}")
             print(f"   Initial Val Loss: {self.val_losses[0]:.4f}")
             print(f"   Best Val Loss: {best_val_loss:.4f}")
-            print(
-                f"   Val Improvement: {
-                    self.val_losses[0] - best_val_loss:.4f}"
-            )
+            print(f"   Val Improvement: {self.val_losses[0] - best_val_loss:.4f}")
 
     def close(self):
         """Close the visualizer"""

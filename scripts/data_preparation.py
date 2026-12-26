@@ -74,8 +74,7 @@ def create_training_dataset(use_full_dataset=True, subset_size=50000):
     val_pairs = extract_pairs(val_dataset)
 
     print(
-        f"After filtering (3-80 words): {len(train_pairs)
-                                         } train, {len(val_pairs)} val"
+        f"After filtering (3-80 words): {len(train_pairs)} train, {len(val_pairs)} val"
     )
 
     # Saving to JSON files for easy loading

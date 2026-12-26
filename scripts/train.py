@@ -163,8 +163,8 @@ def train_epoch(model, train_loader, criterion, optimizer, config, epoch):
         if (batch_idx + 1) % 100 == 0:
             avg_loss = total_loss / (batch_idx + 1)
             print(
-                f"Batch {batch_idx+1}/{num_batches}, Loss: {loss.item()
-                                                                      :.4f}, Avg Loss: {avg_loss:.4f}"
+                f"Batch {batch_idx+1}/{num_batches}, Loss: {loss.item():.4f}, "
+                f"Avg Loss: {avg_loss:.4f}"
             )
 
     avg_epoch_loss = total_loss / num_batches

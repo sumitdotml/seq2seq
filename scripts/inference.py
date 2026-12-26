@@ -70,13 +70,10 @@ class Seq2SeqTranslator:
         tgt_vocab_size = self.english_tokenizer.vocab_size
 
         print(
-            f"Model config: embed={embed_size}, hidden={
-                hidden_size}, layers={num_layers}"
+            f"Model config: embed={embed_size}, hidden={hidden_size}, "
+            f"layers={num_layers}"
         )
-        print(
-            f"Vocabularies: German={
-              src_vocab_size}, English={tgt_vocab_size}"
-        )
+        print(f"Vocabularies: German={src_vocab_size}, English={tgt_vocab_size}")
 
         # initializing model architecture
         encoder = Encoder(src_vocab_size, embed_size, hidden_size, num_layers, dropout)
@@ -112,10 +109,7 @@ class Seq2SeqTranslator:
 
         if verbose:
             print(f"German tokens: {src_tokens}")
-            print(
-                f"German decoded: {
-                  self.german_tokenizer.decode(src_tokens)}"
-            )
+            print(f"German decoded: {self.german_tokenizer.decode(src_tokens)}")
 
         # converting to tensor
         src_tensor = (
