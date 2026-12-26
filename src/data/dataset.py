@@ -167,3 +167,56 @@ def create_dataloaders(
     print(f"Batch size: {batch_size}")
 
     return train_loader, val_loader, vocab_sizes, tokenizers
+
+
+def test_dataloader():
+    """Test the DataLoader with a small batch"""
+
+    print("Testing DataLoader...")
+
+    # Create DataLoaders
+    train_loader, val_loader, vocab_sizes, tokenizers = create_dataloaders(
+        "data/train_pairs.json",
+        "data/val_pairs.json",
+        "data/german_tokenizer.pkl",
+        "data/english_tokenizer.pkl",
+        batch_size=4,  # Small batch for testing
+        num_workers=0,
+    )
+
+    german_tokenizer, english_tokenizer = tokenizers
+
+    # Get first batch
+    src_batch, tgt_batch = next(iter(train_loader))
+
+    print("\nBatch shapes:")
+    print(f"Source batch: {src_batch.shape}")  # [batch_size, max_src_len]
+    print(f"Target batch: {tgt_batch.shape}")  # [batch_size, max_tgt_len]
+
+    print("\nFirst example in batch:")
+    print(f"German tokens: {src_batch[0].tolist()}")
+    print(f"English tokens: {tgt_batch[0].tolist()}")
+
+    # Decode back to text
+    german_text = german_tokenizer.decode(src_batch[0].tolist())
+    english_text = english_tokenizer.decode(tgt_batch[0].tolist())
+
+    print("\nDecoded text:")
+    print(f"German: {german_text}")
+    print(f"English: {english_text}")
+
+    return train_loader, val_loader, vocab_sizes, tokenizers
+
+
+if __name__ == "__main__":
+    # Test the DataLoader
+    train_loader, val_loader, vocab_sizes, tokenizers = test_dataloader()
+
+    print("\nDataLoader creation successful!")
+    print(f"German vocab size: {vocab_sizes[0]}")
+    print(f"English vocab size: {vocab_sizes[1]}")
+    print("\nNext Steps:")
+    print("1. DataLoader created and tested")
+    print("2. Setup model hyperparameters")
+    print("3. Initialize seq2seq model")
+    print("4. Start training!")

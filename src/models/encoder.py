@@ -54,3 +54,13 @@ class Encoder(nn.Module):
         _, (hidden_state, cell_state) = self.lstm(x_embedded)
 
         return hidden_state, cell_state
+
+
+if __name__ == "__main__":
+    encoder = Encoder(
+        src_vocab_size=10, embed_size=5, hidden_size=3, num_layers=10, dropout=0.1
+    )
+    x = torch.randint(0, 10, (2, 5))
+    hidden_state, cell_state = encoder(x)
+    print(f"hidden_state.shape: {hidden_state.shape}")
+    print(f"cell_state.shape: {cell_state.shape}")
