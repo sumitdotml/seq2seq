@@ -21,7 +21,10 @@ def download_file(url, local_path, description="Downloading"):
 
     total_size = int(response.headers.get("content-length", 0))
 
-    with open(local_path, "wb") as file, tqdm(
+    # downloading to a temporary name, so a cut-off file is not taken for a finished one
+    partial_path = local_path.with_name(local_path.name + ".part")
+
+    with open(partial_path, "wb") as file, tqdm(
         desc=description,
         total=total_size,
         unit="B",
@@ -32,6 +35,7 @@ def download_file(url, local_path, description="Downloading"):
             size = file.write(chunk)
             pbar.update(size)
 
+    partial_path.replace(local_path)
     print(f"✓ Downloaded: {local_path}")
 
 
