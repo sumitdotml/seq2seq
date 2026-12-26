@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Download pre-trained seq2seq model and tokenizers from Hugging Face Hub
 This allows users to try inference without training from scratch
@@ -11,9 +10,14 @@ from tqdm import tqdm
 
 
 def download_file(url, local_path, description="Downloading"):
-    """Download a file with progress bar"""
+    """Download a file with a progress bar.
 
-    # Create directory if it doesn't exist
+    Args:
+        url (str): address to download from.
+        local_path (Path): where to save the file.
+        description (str): label for the progress bar.
+    """
+
     local_path.parent.mkdir(parents=True, exist_ok=True)
 
     response = requests.get(url, stream=True)
@@ -40,7 +44,7 @@ def download_file(url, local_path, description="Downloading"):
 
 
 def download_pretrained_model():
-    """Download pre-trained model and tokenizers"""
+    """Download the pre-trained model and tokenizers that are not there yet."""
 
     print("=" * 60)
     print("Downloading Pre-trained Seq2Seq German-English Model")
@@ -51,7 +55,6 @@ def download_pretrained_model():
         "https://huggingface.co/sumitdotml/seq2seq-de-en/resolve/main"
     )
 
-    # Files to download
     files_to_download = [
         {
             "url": f"{base_url}/best_model.pt",
@@ -70,7 +73,6 @@ def download_pretrained_model():
         },
     ]
 
-    # Check if files already exist
     existing_files = []
     missing_files = []
 
@@ -95,7 +97,6 @@ def download_pretrained_model():
             print("Skipping download.")
             return
 
-    # Download missing files
     print(f"Downloading {len(missing_files)} files...")
     print()
 
@@ -121,29 +122,6 @@ def download_pretrained_model():
     print("  python -m scripts.inference --sentence 'Hallo Welt!'")
 
 
-def check_dependencies():
-    """Check if required packages are installed"""
-    required_packages = ["torch", "requests", "tqdm"]
-    missing_packages = []
-
-    for package in required_packages:
-        try:
-            __import__(package)
-        except ImportError:
-            missing_packages.append(package)
-
-    if missing_packages:
-        print("❌ Missing required packages:")
-        for package in missing_packages:
-            print(f"  - {package}")
-        print()
-        print("Install with:")
-        print(f"  pip install {' '.join(missing_packages)}")
-        return False
-
-    return True
-
-
 if __name__ == "__main__":
     import argparse
 
@@ -154,11 +132,6 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    # Check dependencies
-    if not check_dependencies():
-        exit(1)
-
-    # Force re-download by removing existing files
     if args.force:
         files_to_remove = [
             Path("checkpoints/best_model.pt"),
