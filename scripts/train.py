@@ -5,13 +5,11 @@ Configure hyperparameters, initialize model, and start training loop
 """
 
 import os
-import sys
+
 import torch
 import torch.nn as nn
 import torch.optim as optim
 from torch.optim.lr_scheduler import StepLR
-
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.models import Encoder, Decoder, Seq2Seq
 from src.data import create_dataloaders
@@ -236,8 +234,6 @@ def main():
     config = Config()
 
     # Create output directory
-    import os
-
     os.makedirs(config.MODEL_SAVE_DIR, exist_ok=True)
 
     print("=" * 60)

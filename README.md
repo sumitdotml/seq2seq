@@ -25,10 +25,10 @@ uv pip install -r requirements.txt
 # Or use regular pip: pip install -r requirements.txt
 
 # 3. Download pre-trained model (one-time setup)
-python scripts/download_pretrained.py
+python -m scripts.download_pretrained
 
 # 4. Start translating!
-python scripts/inference.py --interactive
+python -m scripts.inference --interactive
 ```
 
 I trained the model on 2M sentence pairs, so expect some basic to slightly unexpected translations and some `<UNK>` tokens for words not in the 30k German / 25k English vocabularies.
@@ -59,7 +59,7 @@ uv pip install -e .
 Then run the data preparation to download and process the WMT19 dataset:
 
 ```bash
-python scripts/data_preparation.py
+python -m scripts.data_preparation
 ```
 
 This takes a while because it downloads a big dataset and processes it. I filter out sentences that are too long or too short to make training easier.
@@ -82,7 +82,7 @@ If you have compute that you can rely on, I recommend training on the full WMT19
 Once you confirm the tokenization is done, start training:
 
 ```bash
-python scripts/train.py
+python -m scripts.train
 ```
 
 Training could take several hours depending on your hardware. I set it up to work with CUDA if you have a GPU, MPS if you're on a Mac with Apple Silicon, or just CPU if that's all you've got.
@@ -92,7 +92,7 @@ You can watch the training progress in real-time. I print out loss values and sa
 Once you are done training, run the demo:
 
 ```bash
-python scripts/inference.py
+python -m scripts.inference
 ```
 
 ### Translating Your Own Sentences
@@ -100,14 +100,14 @@ python scripts/inference.py
 **Single sentence translation:**
 
 ```bash
-python scripts/inference.py --sentence "Guten Morgen!" --verbose
+python -m scripts.inference --sentence "Guten Morgen!" --verbose
 ```
 
 The `--verbose` flag shows you the tokenization process and model's internal workings.
 
 **Interactive mode:**
 ```bash
-python scripts/inference.py --interactive
+python -m scripts.inference --interactive
 ```
 
 This starts an interactive session where you can type German sentences and get English translations in real-time.

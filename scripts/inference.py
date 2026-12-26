@@ -4,12 +4,7 @@ Inference script for seq2seq German-English translation
 Load trained model and generate translations for input German sentences
 """
 
-import os
-import sys
-
 import torch
-
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.data.tokenization import SimpleTokenizer
 from src.models import Decoder, Encoder, Seq2Seq

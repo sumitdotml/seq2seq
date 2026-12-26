@@ -116,9 +116,9 @@ def download_pretrained_model():
     print("=" * 60)
     print()
     print("You can now run inference:")
-    print("  python scripts/inference.py")
-    print("  python scripts/inference.py --interactive")
-    print("  python scripts/inference.py --sentence 'Hallo Welt!'")
+    print("  python -m scripts.inference")
+    print("  python -m scripts.inference --interactive")
+    print("  python -m scripts.inference --sentence 'Hallo Welt!'")
 
 
 def check_dependencies():
