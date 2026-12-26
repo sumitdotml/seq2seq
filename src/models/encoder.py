@@ -40,13 +40,3 @@ class Encoder(nn.Module):
         # hidden_state: [num_layers, batch_size, hidden_size]
         # cell_state: [num_layers, batch_size, hidden_size]
         return hidden_state, cell_state
-
-
-if __name__ == "__main__":
-    encoder = Encoder(
-        src_vocab_size=10, embed_size=5, hidden_size=3, num_layers=10, dropout=0.1
-    )
-    x = torch.randint(0, 10, (2, 5))
-    hidden_state, cell_state = encoder(x)
-    print(f"hidden_state.shape: {hidden_state.shape}")
-    print(f"cell_state.shape: {cell_state.shape}")

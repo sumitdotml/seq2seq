@@ -177,32 +177,3 @@ class LossVisualizer:
         """Close the visualizer"""
         plt.ioff()  # Turn off interactive mode
         plt.close(self.fig)
-
-
-# Quick test function
-def test_visualizer():
-    """Test the visualizer with fake data"""
-    visualizer = LossVisualizer("test_plots")
-
-    # Simulate training with decreasing loss
-    np.random.seed(42)
-    for epoch in range(10):
-        # Simulate realistic loss curves
-        train_loss = 5.0 * np.exp(-epoch * 0.3) + np.random.normal(0, 0.1)
-        val_loss = 5.2 * np.exp(-epoch * 0.25) + np.random.normal(0, 0.15)
-
-        visualizer.update(epoch, train_loss, val_loss)
-
-        # Simulate training time
-        import time
-
-        time.sleep(0.5)
-
-    visualizer.save_final_plot(min(visualizer.val_losses))
-    visualizer.close()
-
-    print("Visualizer test completed!")
-
-
-if __name__ == "__main__":
-    test_visualizer()
