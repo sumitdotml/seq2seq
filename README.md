@@ -122,15 +122,6 @@ python -m scripts.inference --interactive
 
 This starts an interactive session where you can type German sentences and get English translations in real-time.
 
-## Running the tests
-
-The tests use tiny models and made-up sentences, so they don't need the dataset or the pre-trained model.
-
-```bash
-uv pip install pytest
-python -m pytest
-```
-
 ## Why I built this
 
 I wanted to do a whole end-to-end project in terms of building the architecture of the model, downloading the dataset, creating a proper data loader and actually training the whole thing and seeing outcomes. And this was the perfect project for me to do all of it. A very fun project for learners like myself.
