@@ -127,7 +127,7 @@ if __name__ == "__main__":
     )
 
     print("\nNext Steps:")
-    print("1. Full WMT19 dataset processed and saved")
+    print("1. Dataset processed and saved")
     print("2. Vocabulary analyzed")
-    print("3. Build tokenizer with larger vocabulary")
-    print("4. Update training configuration for larger dataset")
+    print("3. Build tokenizers with python -m scripts.build_tokenizers")
+    print("4. Train with python -m scripts.train")
