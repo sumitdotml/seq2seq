@@ -91,9 +91,9 @@ Training could take several hours depending on your hardware. I set it up to wor
 
 You can watch the training progress in real-time. I print out loss values and save plots showing how well it's learning. The model gets saved to `checkpoints/best_model.pt` whenever the validation loss improves.
 
-My own run took 5 epochs on a Mac mini. The log shows 30,749 batches per epoch at 64 pairs each, so about 1.97M of the 2M pairs were left after filtering. Training loss went from 4.09 to 3.18 and validation loss from 4.19 to 3.85 ([end of the log](assets/trained_on_2M_dataset_mps.jpeg), [loss plot](training_plots/final_training_results.png)). I haven't measured BLEU.
+My own run took 5 epochs on a Mac mini. The log shows 30,749 batches per epoch at 64 pairs each, so about 1.97M of the 2M pairs were left after filtering. Training loss went from 4.09 to 3.18 and validation loss from 4.19 to 3.85 ([end of the log](assets/trained_on_2M_dataset_mps.jpeg), [loss plot](training_plots/final_training_results.png)). The repo logs training and validation loss only, and has no BLEU code or score.
 
-> Note: The encoder doesn't see quite the same input in training and in inference, which probably makes the translations worse. I haven't measured by how much.
+> Note: The encoder doesn't see quite the same input in training and in inference, which probably makes the translations worse. Nothing in this repo measures by how much.
 >
 > - Inference adds `<END>` to the German sentence, but training doesn't. The embedding of that token never got trained, so the last thing the encoder reads is a random vector.
 > - In training, shorter sentences are padded to the longest one in the batch, and the encoder reads the padding too. In inference there is no padding.
