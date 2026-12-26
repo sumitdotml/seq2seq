@@ -214,7 +214,7 @@ def interactive_mode():
             translation = translator.translate(german_input, verbose=True)
             print(f"English: {translation}")
 
-        except KeyboardInterrupt:
+        except (KeyboardInterrupt, EOFError):
             print("\nGoodbye!")
             break
         except Exception as e:
