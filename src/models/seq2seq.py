@@ -93,21 +93,24 @@ class Seq2Seq(nn.Module):
 
         # Store generated tokens for each example in batch
         generated_sequences = []
+        finished = torch.zeros(src.shape[0], dtype=torch.bool, device=self.device)
 
         # STEP 3: AUTOREGRESSIVE GENERATION LOOP
         # Unlike training, we don't know the target length ahead of time
         # We generate one token at a time until:
-        # 1. We predict <END> token, OR
+        # 1. Every example in the batch has predicted <END>, OR
         # 2. We reach max_length
         for _ in range(max_length):
             projection, decoder_hidden, decoder_cell_state = self.decoder(
                 current_input, hidden_state, cell_state
             )
             predicted_token = torch.argmax(projection, dim=-1)
+            # keeping finished examples at <END> while the others go on
+            predicted_token = predicted_token.masked_fill(finished, end_token)
+            finished = finished | (predicted_token == end_token)
             generated_sequences.append(predicted_token)
 
-            # if all examples in the batch predicted the end token, stop generating
-            if torch.all(predicted_token == end_token):
+            if torch.all(finished):
                 break
 
             hidden_state, cell_state = decoder_hidden, decoder_cell_state
