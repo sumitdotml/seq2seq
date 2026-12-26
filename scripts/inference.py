@@ -16,7 +16,7 @@ from src.models import Decoder, Encoder, Seq2Seq
 
 
 class Config:
-    """Training configuration and hyperparameters - needed for checkpoint loading"""
+    """Model sizes for checkpoints that do not store them, like the released one"""
 
     # Model hyperparameters
     EMBED_SIZE = 256  # Embedding dimension
@@ -59,11 +59,17 @@ class Seq2SeqTranslator:
         )
 
         # extracting model configuration from checkpoint
-        config = checkpoint.get("config", Config())
-        embed_size = getattr(config, "EMBED_SIZE", 256)
-        hidden_size = getattr(config, "HIDDEN_SIZE", 512)
-        num_layers = getattr(config, "NUM_LAYERS", 2)
-        dropout = getattr(config, "DROPOUT", 0.3)
+        config = checkpoint.get("config")
+        if isinstance(config, dict):
+            embed_size = config["embed_size"]
+            hidden_size = config["hidden_size"]
+            num_layers = config["num_layers"]
+            dropout = config["dropout"]
+        else:
+            embed_size = Config.EMBED_SIZE
+            hidden_size = Config.HIDDEN_SIZE
+            num_layers = Config.NUM_LAYERS
+            dropout = Config.DROPOUT
 
         src_vocab_size = self.german_tokenizer.vocab_size
         tgt_vocab_size = self.english_tokenizer.vocab_size

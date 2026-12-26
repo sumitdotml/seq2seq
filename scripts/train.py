@@ -205,6 +205,31 @@ def validate(model, val_loader, criterion, config):
     return avg_val_loss
 
 
+def save_checkpoint(path, epoch, model, optimizer, val_loss, config, vocab_sizes):
+    """Save the training state together with the sizes needed to rebuild the model"""
+
+    german_vocab_size, english_vocab_size = vocab_sizes
+    torch.save(
+        {
+            "epoch": epoch,
+            "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+            "val_loss": val_loss,
+            # saving plain values because pickling a Config object drops its
+            # class attributes, and the sizes with them
+            "config": {
+                "src_vocab_size": german_vocab_size,
+                "tgt_vocab_size": english_vocab_size,
+                "embed_size": config.EMBED_SIZE,
+                "hidden_size": config.HIDDEN_SIZE,
+                "num_layers": config.NUM_LAYERS,
+                "dropout": config.DROPOUT,
+            },
+        },
+        path,
+    )
+
+
 def main():
     """Main training function"""
 
@@ -266,29 +291,27 @@ def main():
         # Save best model
         if val_loss < best_val_loss:
             best_val_loss = val_loss
-            torch.save(
-                {
-                    "epoch": epoch,
-                    "model_state_dict": model.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
-                    "val_loss": val_loss,
-                    "config": config,
-                },
+            save_checkpoint(
                 f"{config.MODEL_SAVE_DIR}/best_model.pt",
+                epoch,
+                model,
+                optimizer,
+                val_loss,
+                config,
+                vocab_sizes,
             )
             print(f"New best model saved! (val_loss: {val_loss:.4f})")
 
         # Save checkpoint every few epochs
         if (epoch + 1) % config.SAVE_EVERY == 0:
-            torch.save(
-                {
-                    "epoch": epoch,
-                    "model_state_dict": model.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
-                    "val_loss": val_loss,
-                    "config": config,
-                },
+            save_checkpoint(
                 f"{config.MODEL_SAVE_DIR}/checkpoint_epoch_{epoch+1}.pt",
+                epoch,
+                model,
+                optimizer,
+                val_loss,
+                config,
+                vocab_sizes,
             )
             print(f"Checkpoint saved for epoch {epoch+1}")
 
