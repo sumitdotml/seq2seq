@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Step 3: Vocabulary Building
 Build the German and English tokenizers from the prepared training pairs
@@ -11,19 +10,21 @@ from src.data.tokenization import SimpleTokenizer
 
 
 def create_tokenizers():
-    """Create tokenizers for German and English"""
+    """Build the German and English tokenizers and save them under data/.
 
-    # Load our prepared data
+    Returns:
+        tuple[SimpleTokenizer, SimpleTokenizer, int, int]: German and English
+        tokenizers, then their vocabulary sizes.
+    """
+
     with open("data/train_pairs.json", "r", encoding="utf-8") as f:
         train_pairs = json.load(f)
 
     print(f"Loaded {len(train_pairs)} training pairs")
 
-    # Extract all sentences
     german_sentences = [pair["src"] for pair in train_pairs]
     english_sentences = [pair["tgt"] for pair in train_pairs]
 
-    # Creating tokenizers with larger vocabularies for full dataset
     print("\nCreating German tokenizer...")
     german_tokenizer = SimpleTokenizer()
     german_vocab_size = german_tokenizer.build_vocabulary(
@@ -36,12 +37,10 @@ def create_tokenizers():
         english_sentences, max_vocab_size=25000
     )
 
-    # Save tokenizers
     os.makedirs("data", exist_ok=True)
     german_tokenizer.save("data/german_tokenizer.pkl")
     english_tokenizer.save("data/english_tokenizer.pkl")
 
-    # Test tokenization
     print("\nTesting tokenization:")
     test_german = train_pairs[0]["src"]
     test_english = train_pairs[0]["tgt"]

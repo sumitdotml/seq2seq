@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Step 1: Dataset Loading & Exploration
 Understanding the WMT19 DE-EN dataset structure before preprocessing
@@ -11,19 +10,19 @@ from datasets import load_dataset
 
 
 def explore_wmt_dataset():
-    """Load and explore the WMT19 German-English dataset"""
+    """Print a few WMT19 German-English pairs and their sentence lengths.
+
+    Returns:
+        datasets.Dataset: the first 1000 training pairs.
+    """
 
     print("Loading WMT19 DE-EN dataset...")
-    # Load only a small subset first (1000 examples for exploration)
-    dataset = load_dataset(
-        "wmt/wmt19", "de-en", split="train[:1000]"  # Only first 1000 examples
-    )
+    dataset = load_dataset("wmt/wmt19", "de-en", split="train[:1000]")
 
     print(f"Loaded {len(dataset)} examples")
     print(f"Dataset features: {dataset.features}")
     print()
 
-    # Looking at the first few examples
     print("First 5 examples:")
     for i in range(5):
         example = dataset[i]
@@ -36,7 +35,6 @@ def explore_wmt_dataset():
         print(f"DE length: {len(german.split())} words")
         print(f"EN length: {len(english.split())} words")
 
-    # Basic statistics of the dataset
     print("\nDataset Statistics:")
     german_lengths = [len(ex["translation"]["de"].split()) for ex in dataset]
     english_lengths = [len(ex["translation"]["en"].split()) for ex in dataset]
