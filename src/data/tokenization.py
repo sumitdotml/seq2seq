@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Word-level tokenizer
 Create word-to-ID mappings and convert text to sequences
@@ -9,40 +8,50 @@ from collections import Counter
 
 
 class SimpleTokenizer:
-    """Simple word-level tokenizer for seq2seq"""
+    """Simple word-level tokenizer for seq2seq.
+
+    Splits on whitespace and lowercases, so punctuation stays attached to its word
+    ("Hallo," becomes "hallo,", a different entry from "hallo").
+    """
 
     def __init__(self):
-        # Special tokens (these MUST be first for consistent IDs)
+        # keeping these first, so their IDs are the same in every vocabulary
         self.special_tokens = {
-            "<PAD>": 0,  # Padding token
-            "<UNK>": 1,  # Unknown word
-            "<START>": 2,  # Sequence start
-            "<END>": 3,  # Sequence end
+            "<PAD>": 0,
+            "<UNK>": 1,
+            "<START>": 2,
+            "<END>": 3,
         }
         self.word2id = self.special_tokens.copy()
         self.id2word = {v: k for k, v in self.special_tokens.items()}
         self.vocab_size = len(self.special_tokens)
 
     def build_vocabulary(self, sentences, max_vocab_size=15000):
-        """Build vocabulary from list of sentences"""
+        """Build the vocabulary from the most frequent words.
+
+        Args:
+            sentences (list[str]): sentences to count words in.
+            max_vocab_size (int): size limit, including the special tokens.
+
+        Returns:
+            int: final vocabulary size.
+        """
         print(f"Building vocabulary (max size: {max_vocab_size})...")
 
-        # Count word frequencies
         word_counter = Counter()
         for sentence in sentences:
-            words = sentence.lower().split()  # Simple word tokenization
+            words = sentence.lower().split()
             word_counter.update(words)
 
         print(f"Found {len(word_counter)} unique words")
 
-        # Add most frequent words to vocabulary (excluding special tokens)
         most_common = word_counter.most_common(
             max_vocab_size - len(self.special_tokens)
         )
 
         current_id = len(self.special_tokens)
         for word, count in most_common:
-            if word not in self.word2id:  # Skip if already exists
+            if word not in self.word2id:
                 self.word2id[word] = current_id
                 self.id2word[current_id] = word
                 current_id += 1
@@ -54,7 +63,14 @@ class SimpleTokenizer:
         return self.vocab_size
 
     def encode(self, sentence):
-        """Convert sentence to list of token IDs"""
+        """Convert a sentence to token IDs, with <UNK> for unknown words.
+
+        Args:
+            sentence (str): text to encode.
+
+        Returns:
+            list[int]: one token ID per word.
+        """
         words = sentence.lower().split()
         token_ids = []
 
@@ -62,12 +78,19 @@ class SimpleTokenizer:
             if word in self.word2id:
                 token_ids.append(self.word2id[word])
             else:
-                token_ids.append(self.word2id["<UNK>"])  # Unknown word
+                token_ids.append(self.word2id["<UNK>"])
 
         return token_ids
 
     def decode(self, token_ids):
-        """Convert list of token IDs back to sentence"""
+        """Convert token IDs back to text, leaving out <PAD>, <START> and <END>.
+
+        Args:
+            token_ids (list[int]): token IDs to decode.
+
+        Returns:
+            str: the words joined with spaces.
+        """
         words = []
         for token_id in token_ids:
             if token_id in self.id2word:
@@ -76,13 +99,22 @@ class SimpleTokenizer:
                     "<PAD>",
                     "<START>",
                     "<END>",
-                ]:  # Skip special tokens in output
+                ]:
                     words.append(word)
 
         return " ".join(words)
 
     def encode_with_special_tokens(self, sentence, add_start=True, add_end=True):
-        """Encode sentence with <START> and <END> tokens"""
+        """Convert a sentence to token IDs framed by <START> and <END>.
+
+        Args:
+            sentence (str): text to encode.
+            add_start (bool): whether to put <START> in front.
+            add_end (bool): whether to put <END> at the end.
+
+        Returns:
+            list[int]: token IDs.
+        """
         token_ids = self.encode(sentence)
 
         if add_start:
@@ -93,7 +125,11 @@ class SimpleTokenizer:
         return token_ids
 
     def save(self, filepath):
-        """Save tokenizer to file"""
+        """Save the vocabulary as a pickle file.
+
+        Args:
+            filepath (str): where to save it.
+        """
         with open(filepath, "wb") as f:
             pickle.dump(
                 {
@@ -106,7 +142,11 @@ class SimpleTokenizer:
         print(f"Tokenizer saved to {filepath}")
 
     def load(self, filepath):
-        """Load tokenizer from file"""
+        """Replace the vocabulary with one saved by `save`.
+
+        Args:
+            filepath (str): pickle file to load.
+        """
         with open(filepath, "rb") as f:
             data = pickle.load(f)
 
